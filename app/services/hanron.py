@@ -81,7 +81,6 @@ def get_products_by_page(db, page: int = 1) -> any:
         data = parse_hanron_data(response.json())
         created = 0
         for product_data in data:
-            logger.info(f"Processing product in database: {product_data['product_code']}")
             upsert_product_with_options(
                 db=db,
                 product_code=product_data["product_code"],
@@ -93,7 +92,7 @@ def get_products_by_page(db, page: int = 1) -> any:
                 options=product_data["variants"]
             )
             created += 1
-    
+
         logger.info(f"Successfully fetched products from Hanron API, page: {page}, number of products: {len(data)}")
         return data
     except requests.exceptions.RequestException as e:
