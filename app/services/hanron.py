@@ -101,10 +101,25 @@ def get_products_by_page(db, page: int = 1) -> any:
         logger.error(f"Error fetching products from Hanron API: {e}")
         raise HTTPException(status_code=500, detail="Error fetching products from Hanron API")
 
+def check_total_pages() -> int:
+    try:
+        response = requests.get(settings.HANRON_API_URL, params={"page": 1})
+        response.raise_for_status()
+        raw_data = response.json()
+        cleaned_data = raw_data.index("{")
+        data = json.loads(raw_data[cleaned_data:])
+        header = data.get("HEADER", {})
+        return header.get("PAGECOUNT", 1)
+    except requests.exceptions.RequestException as e:
+        logger.error(f"Error fetching total pages from Hanron API: {e}")
+        raise HTTPException(status_code=500, detail="Error fetching total pages from Hanron API")
+
 def get_all_products(db) -> any:
     page = 1
+    total_pages = check_total_pages()
+    logger.info(f"Total pages to fetch: {total_pages}")
     all_products = []
-    while True:
+    while page <= total_pages:
         logger.info(f"Fetching products from Hanron API, page: {page}")
         products = get_products_by_page(db, page)
         if not products:
