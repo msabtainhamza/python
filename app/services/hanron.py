@@ -93,8 +93,7 @@ def get_products_by_page(db, page: int = 1) -> any:
                 options=product_data["variants"]
             )
             created += 1
-            logger.info(f"Products Processed {created}/{len(data)}")
-
+    
         logger.info(f"Successfully fetched products from Hanron API, page: {page}, number of products: {len(data)}")
         return data
     except requests.exceptions.RequestException as e:
