@@ -11,7 +11,6 @@ def parse_hanron_data(raw_data: str) -> list:
     try:
         cleaned_data = raw_data.index("{")
         data = json.loads(raw_data[cleaned_data:])
-        logger.info(f"Parsing data from Hanron API, number of products: {len(data['PRODUCTS'])}")
 
         products = data.get("PRODUCTS", [])
 
